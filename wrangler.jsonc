@@ -1,0 +1,18 @@
+{
+  // Gira : site, API et base dans un seul Worker. Cloudflare le redéploie à chaque envoi sur main.
+  "name": "gira",
+  "main": "serveur/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist", "binding": "SITE", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "ESPACE", "class_name": "Espace" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Espace"] }],
+  "ai": { "binding": "AI" },
+  // Un bureau entier partage souvent une seule adresse : la limite des démos reste large.
+  "ratelimits": [
+    { "name": "DEBIT_DEMO", "namespace_id": "1801", "simple": { "limit": 60, "period": 60 } },
+    { "name": "DEBIT_IA", "namespace_id": "1802", "simple": { "limit": 8, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+}
